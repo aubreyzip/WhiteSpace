@@ -1,12 +1,18 @@
 -- Extra Voucher offers use Steamodded's G.GAME.modifiers.extra_vouchers, which
--- SMODS.get_next_vouchers reads when filling the shop's Voucher list. The list
--- lives in G.GAME.current_round.voucher, so it is saved with the run and topped
--- up (never duplicated) the next time a shop is built.
--- SMODS.change_voucher_limit is not used because it also inserts a Voucher into
--- the shop that is currently open; the extra offer starts with the next shop.
+-- SMODS.get_next_vouchers reads when filling the shop's Voucher list.
+-- SMODS.change_voucher_limit also adds the new Voucher to the shop that is open
+-- right now, so the effect starts in the shop it was bought in. That Voucher is
+-- appended to G.GAME.current_round.voucher, so it is saved with the run and the
+-- next shop in the same Ante shows it again instead of generating another one.
+-- Redeemed outside a shop (e.g. a Voucher Tag), the next shop tops the list up.
 
 local function change_extra_vouchers(amount)
-    G.GAME.modifiers.extra_vouchers = math.max(0, (G.GAME.modifiers.extra_vouchers or 0) + amount)
+    if amount > 0 then
+        SMODS.change_voucher_limit(amount)
+    else
+        -- SMODS doesn't clamp, so keep the floor at 0 for unredeem
+        G.GAME.modifiers.extra_vouchers = math.max(0, (G.GAME.modifiers.extra_vouchers or 0) + amount)
+    end
 end
 
 SMODS.Voucher({
